@@ -1,0 +1,13 @@
+name: nms_shared
+description: "Shared Dart models and API contracts for Ndovera Media Suite (app + admin)."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+
+dev_dependencies:
+  lints: ^5.1.0
+  test: ^1.25.0

@@ -28,34 +28,61 @@ Ndovera Media Suite is a comprehensive digital media management ecosystem — fa
 
 ## Technology Stack
 
-**Desktop**
-- Python 3.13+, CustomTkinter, Asyncio, SQLAlchemy, SQLite (local cache)
-- PySide6 (future premium UI migration)
+**Frontend — Flutter** (single codebase for mobile, web & desktop)
+- Riverpod (state), go_router (routing), dio (HTTP), Drift + SQLite (local cache, added per-module), freezed/json_serializable (models)
 
-**Backend (Cloudflare)**
-- Workers, D1, R2, KV, Queues, Durable Objects, Turnstile, Analytics Engine
+**Backend — Cloudflare Workers**
+- TypeScript + [Hono](https://hono.dev), D1 (SQL), KV (flags/settings), Queues (payments/crash), Durable Objects (per-user sync)
+- Also: R2 (object storage), Turnstile, Analytics Engine as modules land
 
-**Admin Portal**
-- Next.js → Cloudflare Workers → D1
+**Admin** — separate Flutter web app (`admin/`), sharing Dart models with the main app
 
 **Auth / Payments / Notifications**
-- JWT, OAuth (optional), email verification, 2FA (future)
+- JWT access tokens + rotating refresh tokens, email verification, 2FA (future)
 - Flutterwave, Paystack, Stripe (future)
 - Email, push, and in-app notifications
 
-## Repository Structure (planned)
+> Note: this supersedes the original Python/CustomTkinter desktop + Next.js admin
+> described in [project-details.md](project-details.md). The feature set is unchanged;
+> only the implementation tech is Flutter + Workers.
+
+## Repository Structure
 
 ```
 ndovera-media-suite/
-├── desktop/        # Python + CustomTkinter desktop app
-└── backend/        # Cloudflare Workers backend
+├── app/                 # Flutter — user app (mobile, web, desktop)
+│   └── lib/src/
+│       ├── core/        # config, theme, router, network, storage
+│       └── features/    # auth, dashboard, … (one folder per module)
+├── admin/               # Flutter web — Super Admin Panel
+├── backend/             # Cloudflare Workers (TypeScript + Hono + D1)
+│   ├── migrations/      # D1 SQL migrations
+│   └── src/             # routes, middleware, lib
+├── packages/
+│   └── shared/          # shared Dart models / API contracts (nms_shared)
+└── project-details.md   # full product specification
 ```
 
-See [project-details.md](project-details.md) for the full specification.
+See [project-details.md](project-details.md) for the full specification and [backend/README.md](backend/README.md) for backend setup.
 
 ## Status
 
-Early scaffolding. This repository currently contains the project specification and base setup.
+Foundation in place and compiling:
+- **Backend:** Hono app with health + full auth API (register / login / refresh / logout / me), JWT + D1, `0001_init` migration. Typechecks clean.
+- **App & admin:** Flutter projects scaffolded for all platforms. App has the auth vertical slice (login/register screens → API → secure token storage) and a dashboard shell. `flutter analyze` clean.
+
+Next: per-module build-out (downloads, scraper, queue, library, reader, player, converter, plugins, settings) and platform systems (licensing, payments, notifications, sync, admin).
+
+## Development
+
+```bash
+# Backend
+cd backend && npm install && npm run dev      # http://127.0.0.1:8787
+
+# App (point at the local backend)
+cd app && flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8787
+# Android emulator: use http://10.0.2.2:8787
+```
 
 ## License
 
